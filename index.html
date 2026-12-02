@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Video Call - WebRTC</title>
+<style>
+  /* STATEMENT: Ye poori site ka look hai - Dark theme, WhatsApp jaisa */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+  body{background:#0f0f0f;color:#fff;padding:15px;text-align:center}
+  h2{margin:10px}
+  /* STATEMENT: Video ka box - 2 video ek saath dikhenge */
+  .video-box{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+  video{width:300px;height:220px;background:#000;border:3px solid #25D366;border-radius:15px;object-fit:cover}
+  /* STATEMENT: Button ka style - Green = Start, Red = Cut */
+  button{padding:12px 20px;margin:5px;border:none;border-radius:25px;background:#25D366;color:#fff;font-weight:bold;cursor:pointer}
+  .red{background:red}
+  .blue{background:#0084ff}
+  input{padding:12px;width:80%;max-width:300px;border-radius:10px;border:none;margin:10px}
+  .card{background:#1e1e1e;padding:15px;border-radius:15px;margin:10px auto;max-width:500px}
+  #chatBox{height:150px;overflow-y:auto;background:#111;padding:10px;border-radius:10px;text-align:left}
+  .msg{background:#2a2a2a;padding:8px;border-radius:10px;margin:5px}
+</style>
+</head>
+<body>
+
+<!-- STATEMENT: Upar ka Heading - User ko pata chale ye Video Call wala page hai -->
+<h2>🌍 World Video Call - WebRTC</h2>
+<p>1-Click me Video Call, Audio Call, Screen Share</p>
+
+<!-- STATEMENT: Yaha 2 Video dikhenge - Ek Teri, Ek Samne wale ki -->
+<div class="video-box">
+  <!-- STATEMENT: Ye TERA video hai - localVideo matlab apna camera -->
+  <div>
+    <p>Tu (Tera Camera)</p>
+    <video id="localVideo" autoplay muted playsinline></video>
+  </div>
+  <!-- STATEMENT: Ye SAMNE wale ka video hai - remoteVideo matlab dusre ka camera -->
+  <div>
+    <p>Samne Wala (Dost ka Camera)</p>
+    <video id="remoteVideo" autoplay playsinline></video>
+  </div>
+</div>
+
+<!-- STATEMENT: Room banane wala hissa - Room ID se 2 log judenge -->
+<div class="card">
+  <h3>Step 1: Room Banao ya Join Karo</h3>
+  <!-- STATEMENT: Is Input me Room ID aayega, jisse dost join karega -->
+  <input id="roomId" placeholder="Room ID likho - jaise 1234">
+  <br>
+  <!-- STATEMENT: Ye button Room banayega - Tu Host banega -->
+  <button onclick="createRoom()">📞 Room Banao</button>
+  <!-- STATEMENT: Ye button Room me ghusega - Tu Guest banega -->
+  <button class="blue" onclick="joinRoom()">🔗 Room Join Karo</button>
+  <p id="roomStatus">Room nahi bana hai abhi</p>
+</div>
+
+<!-- STATEMENT: Call ke Control - Mic, Camera, Screen Share, Cut -->
+<div class="card">
+  <h3>Step 2: Call Control</h3>
+  <!-- STATEMENT: Camera ON/OFF karne ka button -->
+  <button onclick="toggleCamera()">📷 Camera ON/OFF</button>
+  <!-- STATEMENT: Mic ON/OFF karne ka button - Mute karne ke liye -->
+  <button onclick="toggleMic()">🎤 Mic ON/OFF</button>
+  <!-- STATEMENT: Screen Share - Apni screen dusre ko dikhane ke liye -->
+  <button onclick="shareScreen()">🖥️ Screen Share</button>
+  <!-- STATEMENT: Call kaatne ka button - Red wala -->
+  <button class="red" onclick="endCall()">❌ Call Kaato</button>
+</div>
+
+<!-- STATEMENT: Chat wala hissa - Video ke saath chat bhi kar sakte hai -->
+<div class="card">
+  <h3>Chat - Video ke saath Chat Karo</h3>
+  <div id="chatBox"></div>
+  <input id="chatInput" placeholder="Message likho...">
+  <!-- STATEMENT: Ye button WebRTC DataChannel se message bhejega, bina server ke -->
+  <button onclick="sendChat()">Send ➤</button>
+</div>
+
+<!-- STATEMENT: Firebase - Signaling ke liye -->
+<!-- STATEMENT: Signaling matlab - 2 logo ko milane ke liye ek dalal chahiye, Firebase wahi dalal hai -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+// =================================================================
+// STATEMENT: FIREBASE CONFIG - Yaha apni Firebase ki Key daalo
+// STATEMENT: Ye wahi Key hai jo tune .env me rakhi thi
+// =================================================================
+const firebaseConfig = {
+  apiKey: "TUMHARA_API_KEY_YAHA",
+  authDomain: "tumhara-project.firebaseapp.com",
+  projectId: "tumhara-project-id",
+  storageBucket: "tumhara-project.appspot.com",
+  appId: "1:123:web:abc"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// =================================================================
+// STATEMENT: WEBRTC KE MAIN CHEEZEIN - Ye 3 cheez sabse zaroori hai
+// 1. localStream = Tera camera + mic
+// 2. peerConnection = Tera aur dost ke beech ka taar (connection)
+// 3. dataChannel = Chat bhejne ke liye alag taar
+// =================================================================
+let localStream = null;
+let remoteStream = null;
+let peerConnection = null;
+let dataChannel = null;
+let currentRoomId = null;
+let cameraOn = true;
+let micOn = true;
+
+// =================================================================
+// STATEMENT: STUN SERVER - Ye Google ka free server hai
+// STATEMENT: Ye batata hai - "Bhai tu internet pe kaha hai, tera address kya hai"
+// STATEMENT: Bina iske 2 alag WiFi wale log connect nahi honge
+// =================================================================
+const servers = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+};
+
+// =================================================================
+// STATEMENT: CAMERA + MIC ON KARNA - Sabse pehla kaam
+// STATEMENT: Jab Room banega, tab pehle ye chalega
+// =================================================================
+async function startCamera(){
+  // STATEMENT: Browser se permission mang raha hai - Camera + Audio chahiye
+  localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  // STATEMENT: Apna video apne wale box me dikha rahe hai
+  document.getElementById('localVideo').srcObject = localStream;
+  // STATEMENT: Remote ke liye khali stream bana rahe hai, baad me dost ka video aayega
+  remoteStream = new MediaStream();
+  document.getElementById('remoteVideo').srcObject = remoteStream;
+}
+
+// =================================================================
+// STATEMENT: PEER CONNECTION BANANA - Dono ke beech taar jodna
+// =================================================================
+function createPeerConnection(){
+  // STATEMENT: Naya connection bana rahe hai, STUN server ke saath
+  peerConnection = new RTCPeerConnection(servers);
+
+  // STATEMENT: Apna camera + mic ka data is connection me daal rahe hai
+  localStream.getTracks().forEach(track => {
+    peerConnection.addTrack(track, localStream);
+  });
+
+  // STATEMENT: Jab dost ka video aaye, to usko remote wale box me dikha do
+  peerConnection.ontrack = (event) => {
+    event.streams[0].getTracks().forEach(track => {
+      remoteStream.addTrack(track);
+    });
+  };
+
+  // STATEMENT: Jab naya rasta (ICE Candidate) mile, to Firebase me save kar do taaki dost ko pata chale
+  peerConnection.onicecandidate = (event) => {
+    if(event.candidate){
+      db.collection('rooms').doc(currentRoomId).collection('candidates').add(event.candidate.toJSON());
+    }
+  };
+}
+
+// =================================================================
+// STATEMENT: ROOM BANAO - Tu Host hai
+// =================================================================
+async function createRoom(){
+  // STATEMENT: Pehle camera on karo
+  await startCamera();
+  // STATEMENT: Room ID lo, agar khali hai to random bana do
+  currentRoomId = document.getElementById('roomId').value || Math.floor(Math.random()*10000).toString();
+  document.getElementById('roomId').value = currentRoomId;
+  document.getElementById('roomStatus').innerText = "Room Ban Gaya: " + currentRoomId + " - Ye ID dost ko bhejo!";
+
+  // STATEMENT: Connection banao
+  createPeerConnection();
+
+  // STATEMENT: DataChannel banao - Chat ke liye
+  dataChannel = peerConnection.createDataChannel('chat');
+  setupDataChannel();
+
+  // STATEMENT: Offer banao - Matlab "Bhai mujhse baat karega?" wala pucha
+  const offer = await peerConnection.createOffer();
+  await peerConnection.setLocalDescription(offer);
+
+  // STATEMENT: Offer ko Firebase me save kar do, taaki join karne wala dekh sake
+  await db.collection('rooms').doc(currentRoomId).set({ offer: { type: offer.type, sdp: offer.sdp } });
+
+  // STATEMENT: Answer ka intezaar karo - Jab dost join karega, to wo Answer bhejega
+  db.collection('rooms').doc(currentRoomId).onSnapshot(async (snap) => {
+    const data = snap.data();
+    if(data?.answer && !peerConnection.currentRemoteDescription){
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+    }
+  });
+
+  // STATEMENT: Dost ke ICE Candidate suno
+  db.collection('rooms').doc(currentRoomId).collection('candidates').onSnapshot(snap => {
+    snap.docChanges().forEach(change => {
+      if(change.type === 'added'){
+        peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+      }
+    });
+  });
+
+  alert("Room Ban Gaya! ID: " + currentRoomId + " - Isko dost ko WhatsApp pe bhejo");
+}
+
+// =================================================================
+// STATEMENT: ROOM JOIN KARO - Tu Guest hai
+// =================================================================
+async function joinRoom(){
+  // STATEMENT: Pehle camera on karo
+  await startCamera();
+  currentRoomId = document.getElementById('roomId').value;
+  if(!currentRoomId) return alert("Pehle Room ID daalo!");
+
+  // STATEMENT: Connection banao
+  createPeerConnection();
+
+  // STATEMENT: Jab Host Chat bheje, to usko suno
+  peerConnection.ondatachannel = (event) => {
+    dataChannel = event.channel;
+    setupDataChannel();
+  };
+
+  // STATEMENT: Firebase se Offer uthao
+  const roomDoc = await db.collection('rooms').doc(currentRoomId).get();
+  const offer = roomDoc.data().offer;
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+
+  // STATEMENT: Answer banao - Matlab "Haan bhai, baat karunga" wala jawab
+  const answer = await peerConnection.createAnswer();
+  await peerConnection.setLocalDescription(answer);
+
+  // STATEMENT: Answer ko Firebase me save kar do
+  await db.collection('rooms').doc(currentRoomId).update({ answer: { type: answer.type, sdp: answer.sdp } });
+
+  // STATEMENT: Host ke ICE Candidate suno
+  db.collection('rooms').doc(currentRoomId).collection('candidates').onSnapshot(snap => {
+    snap.docChanges().forEach(change => {
+      if(change.type === 'added'){
+        peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+      }
+    });
+  });
+
+  document.getElementById('roomStatus').innerText = "Room Join Ho Gaya: " + currentRoomId;
+}
+
+// =================================================================
+// STATEMENT: CHAT SETUP - DataChannel ka kaam
+// =================================================================
+function setupDataChannel(){
+  // STATEMENT: Jab message aaye, to Chat Box me dikha do
+  dataChannel.onmessage = (e) => {
+    document.getElementById('chatBox').innerHTML += `<div class="msg"><b>Dost:</b> ${e.data}</div>`;
+  };
+  dataChannel.onopen = () => console.log("Chat Connect Ho Gaya");
+}
+
+// STATEMENT: Chat bhejna - Apna message dost ko bhejo
+function sendChat(){
+  let msg = document.getElementById('chatInput').value;
+  if(!msg || !dataChannel) return alert("Pehle Room Join Karo!");
+  dataChannel.send(msg);
+  document.getElementById('chatBox').innerHTML += `<div class="msg"><b>Tu:</b> ${msg}</div>`;
+  document.getElementById('chatInput').value = '';
+}
+
+// =================================================================
+// STATEMENT: CAMERA ON/OFF - Video band karna ho to
+// =================================================================
+function toggleCamera(){
+  cameraOn = !cameraOn;
+  localStream.getVideoTracks()[0].enabled = cameraOn;
+  alert(cameraOn ? "Camera ON Hai" : "Camera OFF Hai - Ab kaali screen dikhegi");
+}
+
+// =================================================================
+// STATEMENT: MIC ON/OFF - Mute karna ho to
+// =================================================================
+function toggleMic(){
+  micOn = !micOn;
+  localStream.getAudioTracks()[0].enabled = micOn;
+  alert(micOn ? "Mic ON Hai" : "Mic OFF Hai - Teri awaaz nahi jayegi");
+}
+
+// =================================================================
+// STATEMENT: SCREEN SHARE - Apni screen dikhana
+// =================================================================
+async function shareScreen(){
+  // STATEMENT: Browser se screen mang rahe hai - Poori screen ya ek tab
+  const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+  // STATEMENT: Camera wala track hata ke Screen wala track daal rahe hai
+  const screenTrack = screenStream.getVideoTracks()[0];
+  const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+  sender.replaceTrack(screenTrack);
+  // STATEMENT: Apne wale box me bhi screen dikha rahe hai
+  document.getElementById('localVideo').srcObject = screenStream;
+  alert("Screen Share ON Ho Gaya!");
+}
+
+// =================================================================
+// STATEMENT: CALL KAATNA - Sab band kar do
+// =================================================================
+function endCall(){
+  if(localStream) localStream.getTracks().forEach(t => t.stop());
+  if(peerConnection) peerConnection.close();
+  document.getElementById('localVideo').srcObject = null;
+  document.getElementById('remoteVideo').srcObject = null;
+  document.getElementById('roomStatus').innerText = "Call Khatam Ho Gayi";
+  alert("Call Kaat Di Gayi!");
+}
+</script>
+</body>
+</html>
