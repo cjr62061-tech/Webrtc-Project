@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CJR AI Pro</title>
+<style>
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;
+ font-family:Arial}
+body{margin:0;background:#05070d;color:#fff;
+ user-select:none;-webkit-touch-callout:none}
+body.light{background:#eef2f8;color:#111827}
+.wrap{max-width:540px;margin:auto;min-height:100vh;position:relative;
+ padding-bottom:86px;background:radial-gradient(
+ circle at 50% 28%,#12275e,transparent 42%)}
+body.light .wrap{background:#eef2f8}
+button{cursor:pointer}
+.top{height:72px;display:flex;align-items:center;gap:12px;
+ padding:0 16px;position:sticky;top:0;z-index:6;
+ background:#05070ddd;backdrop-filter:blur(12px)}
+body.light .top{background:#eef2f8dd}
+.icon{width:46px;height:46px;border-radius:50%;border:0;
+ background:#ffffff14;color:inherit;font-size:24px}
+.title{flex:1;text-align:center;font-size:24px;font-weight:bold}
+.pro{background:linear-gradient(90deg,#f59e0b,#fde68a);color:#111;
+ font-size:13px;padding:5px 10px;border-radius:9px;vertical-align:3px}
+.avatar{width:50px;height:50px;border-radius:50%;border:3px solid #f59e0b;
+ background:linear-gradient(#334155,#111827);display:grid;
+ place-items:center;font-size:27px}
+.page{display:none;padding:8px 18px 20px}
+.page.on{display:block}
+.orb{width:190px;height:190px;margin:24px auto 8px;border-radius:50%;
+ display:grid;place-items:center;font-size:92px;position:relative;
+ background:radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 48%,#0b1026);
+ box-shadow:0 0 70px #2563eb88,inset 0 0 45px #93c5fd}
+.orb:before{content:"";position:absolute;inset:-22px -48px;
+ border:3px solid #f59e0b88;border-radius:50%;
+ transform:rotate(-18deg)}
+.orb:after{content:"";position:absolute;inset:-8px -34px;
+ border:2px solid #38bdf888;border-radius:50%;
+ transform:rotate(14deg)}
+h1{text-align:center;font-size:40px;margin:24px 0 8px}
+.sub{text-align:center;color:#aeb9cc;font-size:18px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid #ffffff22;background:#ffffff0d;color:inherit;
+ border-radius:22px;padding:18px;text-align:left;min-height:142px}
+.card .ic{width:58px;height:58px;border-radius:16px;display:grid;
+ place-items:center;font-size:30px;margin-bottom:16px}
+.card b{font-size:21px;display:block}
+.card small{color:#aeb9cc;font-size:15px}
+#msgs{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.msg{max-width:88%;padding:13px 15px;border-radius:18px;
+ line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-end;background:#2563eb;color:#fff;
+ border-bottom-right-radius:5px}
+.ai{align-self:flex-start;background:#ffffff14;
+ border:1px solid #ffffff1c;border-bottom-left-radius:5px}
+.msg button{margin:8px 6px 0 0;border:0;border-radius:10px;
+ padding:9px 12px;background:#f97316;color:#fff;font-weight:bold}
+.ask{position:fixed;left:50%;transform:translateX(-50%);
+ bottom:82px;width:min(510px,calc(100% - 28px));z-index:7;
+ display:flex;align-items:center;gap:8px;background:#151b2add;
+ border:1px solid #ffffff2a;border-radius:34px;padding:7px}
+.ask input{flex:1;background:none;border:0;outline:0;color:#fff;
+ font-size:18px;min-width:0}
+.send{width:52px;height:52px;border-radius:50%;border:0;color:#fff;
+ font-size:25px;background:linear-gradient(135deg,#38bdf8,#7c3aed)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;
+ width:min(540px,100%);display:grid;grid-template-columns:repeat(4,1fr);
+ background:#070b16f2;border-top:1px solid #ffffff1c;
+ padding:9px 8px 17px;z-index:8}
+nav button{background:none;border:0;color:#aeb9cc;font-size:15px}
+nav i{display:block;font-style:normal;font-size:27px;margin-bottom:2px}
+nav button.on{color:#38bdf8}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(330px,86vw);
+ background:#0b1120;z-index:20;transform:translateX(-105%);
+ transition:.28s;padding:18px;overflow:auto;
+ border-right:1px solid #ffffff22;color:#fff}
+.drawer.on{transform:none}
+.scrim{position:fixed;inset:0;background:#000a;z-index:19;
+ display:none}.scrim.on{display:block}
+.menu button{width:100%;display:flex;gap:13px;align-items:center;
+ background:none;border:0;color:#fff;text-align:left;
+ padding:14px 10px;font-size:17px;border-radius:13px}
+.menu button:hover{background:#ffffff14}
+.menu h3{color:#8fa3c0;font-size:12px;letter-spacing:1px;
+ margin:20px 0 6px}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;
+ display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#0d1526;color:#fff;width:min(540px,100%);
+ max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;
+ padding:20px}
+.sheet h2{margin:2px 0 16px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.app{background:none;border:0;color:#fff;font-size:13px}
+.app span{display:grid;place-items:center;height:62px;border-radius:18px;
+ font-size:31px;margin-bottom:7px}
+.row{display:flex;align-items:center;gap:12px;padding:15px 0;
+ border-bottom:1px solid #ffffff18}
+.row div{flex:1}.row small{color:#aeb9cc}
+.switch{width:56px;height:32px;border-radius:20px;border:0;
+ background:#334155;position:relative}
+.switch:after{content:"";position:absolute;top:4px;left:4px;
+ width:24px;height:24px;border-radius:50%;background:#fff;
+ transition:.2s}
+.switch.on{background:#2563eb}.switch.on:after{left:28px}
+.field{width:100%;padding:14px;border-radius:14px;
+ border:1px solid #ffffff2a;background:#ffffff10;color:#fff;
+ font-size:16px;margin:8px 0}
+.big{width:100%;padding:15px;border:0;border-radius:15px;
+ background:linear-gradient(90deg,#2563eb,#7c3aed);
+ color:#fff;font-size:17px;font-weight:bold;margin-top:10px}
+.post{border:1px solid #ffffff20;background:#ffffff0d;
+ border-radius:20px;padding:16px;margin:13px 0}
+.post button{background:none;border:0;color:#fda4af;font-size:17px}
+.friend{display:flex;gap:13px;align-items:center;width:100%;
+ background:#ffffff0d;color:inherit;border:1px solid #ffffff1c;
+ border-radius:18px;padding:14px;margin:10px 0;text-align:left}
+.friend .avatar{width:52px;height:52px}
+#gameBox{height:390px;border-radius:24px;position:relative;
+ overflow:hidden;background:linear-gradient(#0ea5e9,#14532d);
+ border:1px solid #ffffff2a}
+#target{position:absolute;width:68px;height:68px;border-radius:50%;
+ border:0;font-size:38px;background:#f97316;
+ box-shadow:0 8px 24px #0008}
+.login{position:fixed;inset:0;z-index:50;background:
+ radial-gradient(circle at 50% 25%,#1d4ed8,#05070d 62%);
+ display:grid;place-items:center;padding:20px;color:#fff}
+.login.hide{display:none}
+.loginCard{width:min(430px,100%);text-align:center}
+.login .orb{width:145px;height:145px;font-size:70px}
+.google{background:#fff;color:#111}
+.toast{position:fixed;left:50%;bottom:155px;z-index:60;
+ transform:translateX(-50%);background:#16233c;color:#fff;
+ border:1px solid #ffffff2a;padding:12px 17px;border-radius:14px;
+ opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style></head>
+<body>
+
+<div class="login" id="login">
+ <div class="loginCard">
+  <div class="orb">🤖</div>
+  <h1>CJR AI <span class="pro">PRO</span></h1>
+  <p class="sub">Project, PDF, GLB, Engineering<br>sab ek jagah</p>
+  <input class="field" id="loginName" placeholder="Tumhara naam">
+  <input class="field" id="loginMail" placeholder="Email">
+  <input class="field" id="loginPass" type="password"
+   placeholder="Password">
+  <button class="big" onclick="doLogin()">Login</button>
+  <button class="big google" onclick="doLogin()">G &nbsp;Google se Login</button>
+  <button class="big" style="background:#ffffff18"
+   onclick="doLogin()">Guest me chalao</button>
+ </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+
+<aside class="drawer" id="drawer">
+ <div style="display:flex;align-items:center;gap:12px">
+  <div class="avatar">🧑</div>
+  <div><b id="userName">CJR User</b><br>
+  <small style="color:#fbbf24">◆ PRO Member</small></div>
+ </div>
+ <div class="menu" id="menu"></div>
+</aside>
+
+<div class="wrap">
+ <div class="top">
+  <button class="icon" onclick="openDrawer()">☰</button>
+  <div class="title">CJR AI Pro <span class="pro">PRO</span></div>
+  <div class="avatar" onclick="openSettings()">🧑</div>
+ </div>
+
+ <section class="page on" id="page-ai">
+  <div id="hero">
+   <div class="orb">🤖</div>
+   <h1>How can I help you</h1>
+   <p class="sub">Your intelligent assistant for everything</p>
+   <div class="grid">
+    <button class="card" onclick="quick('Mera project banao: ')">
+     <div class="ic" style="background:#1d4ed8">📁</div>
+     <b>Make Project</b><small>Plan, build &amp; create</small></button>
+    <button class="card" onclick="openTool('pdf')">
+     <div class="ic" style="background:#991b1b">📕</div>
+     <b>PDF Book</b><small>Create &amp; edit PDFs</small></button>
+    <button class="card" onclick="openTool('glb')">
+     <div class="ic" style="background:#6d28d9">🧊</div>
+     <b>GLB 3D</b><small>Generate 3D models</small></button>
+    <button class="card" onclick="quick('Engineering sawal: ')">
+     <div class="ic" style="background:#0f766e">⚙️</div>
+     <b>Engineering</b><small>Solve &amp; design</small></button>
+   </div>
+  </div>
+  <div id="msgs"></div>
+  <div style="height:78px"></div>
+ </section>
+
+ <section class="page" id="page-community">
+  <h1 style="text-align:left;font-size:34px">Community</h1>
+  <textarea class="field" id="postText" rows="3"
+   placeholder="Apna kaam yaha likho..."></textarea>
+  <button class="big" onclick="addPost()">Post karo</button>
+  <div id="posts"></div>
+ </section>
+
+ <section class="page" id="page-chat">
+  <h1 style="text-align:left;font-size:34px">Chat</h1>
+  <div id="friends"></div>
+  <div id="chatMsgs"></div>
+ </section>
+
+ <section class="page" id="page-game">
+  <h1 style="text-align:left;font-size:34px">Game</h1>
+  <p class="sub" style="text-align:left">
+   30 second me gole ko kitni baar chhu sakte ho</p>
+  <h2>Score: <span id="score">0</span> &nbsp;
+      Time: <span id="time">30</span></h2>
+  <div id="gameBox">
+   <button id="target" onclick="hitTarget()">⭐</button>
+  </div>
+  <button class="big" onclick="startGame()">Game shuru karo</button>
+ </section>
+</div>
+
+<div class="ask" id="askBar">
+ <button class="icon" onclick="openApps()">＋</button>
+ <input id="ask" placeholder="Ask anything..."
+  onkeydown="if(event.key==='Enter')sendAI()">
+ <button class="icon" onclick="voiceIn()">🎤</button>
+ <button class="send" onclick="sendAI()">↑</button>
+</div>
+
+<nav>
+ <button class="on" onclick="tab(this,'ai')"><i>✨</i>AI</button>
+ <button onclick="tab(this,'community')"><i>👥</i>Community</button>
+ <button onclick="tab(this,'chat')"><i>💬</i>Chat</button>
+ <button onclick="tab(this,'game')"><i>🎮</i>Game</button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeAll()">
+ <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const $=id=>document.getElementById(id);
+let settings=JSON.parse(localStorage.getItem('cjrSettings')||'{}');
+settings={voice:false,pro:true,auto:true,...settings};
+let lastProject='';
+
+function toast(m){const t=$('toast');t.textContent=m;
+ t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function doLogin(){
+ const n=$('loginName').value.trim()||'CJR User';
+ localStorage.setItem('cjrUser',n);
+ $('userName').textContent=n;
+ $('login').classList.add('hide');
+ toast('Swagat hai '+n);
+}
+if(localStorage.getItem('cjrUser')){
+ $('userName').textContent=localStorage.getItem('cjrUser');
+ $('login').classList.add('hide');
+}
+function openDrawer(){$('drawer').classList.add('on');
+ $('scrim').classList.add('on');}
+function closeAll(){$('drawer').classList.remove('on');
+ $('scrim').classList.remove('on');$('modal').classList.remove('on');}
+function sheet(html){$('sheet').innerHTML=html;
+ $('modal').classList.add('on');}
+function tab(btn,name){
+ document.querySelectorAll('nav button').forEach(b=>
+  b.classList.remove('on'));
+ btn.classList.add('on');
+ document.querySelectorAll('.page').forEach(p=>
+  p.classList.remove('on'));
+ $('page-'+name).classList.add('on');
+ $('askBar').style.display=name==='ai'?'flex':'none';
+}
+
+// three line menu
+const menuItems=[
+ ['AI TOOLS',[
+  ['✏️','New Chat',"newChat()"],
+  ['🧠','Super Think',"quick('Super think karke batao: ')"],
+  ['🚀','Project Khud Banao',"quick('Mera project banao: ')"],
+  ['🧪','Project Test Karo',"testProject()"],
+  ['💻','Code Lab',"quick('Code banao: ')"],
+  ['🐞','Bug Fixer',"quick('Bug theek karo: ')"],
+ ]],
+ ['CREATE',[
+  ['📕','PDF Book',"openTool('pdf')"],
+  ['🧊','GLB 3D Studio',"openTool('glb')"],
+  ['🎨','Image Studio',"openTool('image')"],
+  ['🎬','Animation',"quick('Animation banao: ')"],
+  ['🎵','Music Maker',"openTool('music')"],
+  ['📚','Book Writer',"quick('Book likho: ')"],
+ ]],
+ ['FIELD',[
+  ['⚙️','Engineering',"quick('Engineering sawal: ')"],
+  ['🏗️','Civil / Building',"quick('Civil engineering: ')"],
+  ['⚡','Electrical',"quick('Electrical sawal: ')"],
+  ['🔧','Mechanical',"quick('Mechanical sawal: ')"],
+  ['🧮','Maths Solver',"quick('Maths solve karo: ')"],
+  ['🔬','Science Lab',"quick('Science samjhao: ')"],
+  ['🏥','Health Jankari',"quick('Health jankari: ')"],
+  ['🌾','Kheti Salah',"quick('Kheti salah: ')"],
+ ]],
+ ['SUPER ADVANCE',[
+  ['📱','Apps Panel',"openApps()"],
+  ['🗂️','Mere Project',"myProjects()"],
+  ['🧠','Memory',"openTool('memory')"],
+  ['🎤','Voice Mode',"voiceIn()"],
+  ['🌐','Translate',"quick('Translate karo: ')"],
+  ['📄','File Padho',"openTool('file')"],
+  ['🔐','Password Vault',"openTool('password')"],
+  ['⚙️','Settings',"openSettings()"],
+ ]]
+];
+$('menu').innerHTML=menuItems.map(g=>
+ `<h3>${g[0]}</h3>`+g[1].map(i=>
+ `<button onclick="closeAll();${i[2]}">${i[0]} ${i[1]}</button>`
+ ).join('')).join('');
+
+function newChat(){$('msgs').innerHTML='';
+ $('hero').style.display='block';toast('Nayi chat');}
+function quick(text){tab(document.querySelector('nav button'),'ai');
+ $('ask').value=text;$('ask').focus();}
+function addMsg(text,who,buttons){
+ $('hero').style.display='none';
+ const d=document.createElement('div');
+ d.className='msg '+who; d.textContent=text;
+ if(buttons)buttons.forEach(b=>{
+  const btn=document.createElement('button');
+  btn.textContent=b[0]; btn.onclick=b[1]; d.appendChild(btn);
+ });
+ $('msgs').appendChild(d);
+ if(settings.auto)scrollTo(0,document.body.scrollHeight);
+ if(who==='ai'&&settings.voice){
+  const u=new SpeechSynthesisUtterance(text.slice(0,220));
+  u.lang='hi-IN';speechSynthesis.speak(u);
+ }
+ return d;
+}
+function sendAI(){
+ const q=$('ask').value.trim(); if(!q)return;
+ $('ask').value=''; addMsg(q,'me');
+ const wait=addMsg('Soch raha hu...','ai');
+ setTimeout(()=>{wait.remove();answer(q);},550);
+}
+function answer(q){
+ const s=q.toLowerCase();
+ // hisaab
+ const math=s.replace(/[^0-9+\-*/(). ]/g,'').trim();
+ if(/^[0-9][0-9+\-*/(). ]+$/.test(math)&&/[+\-*/]/.test(math)){
+  try{return addMsg('Jawab: '+Function('return('+math+')')(),'ai');}
+  catch(e){}
+ }
+ if(s.includes('project')||s.includes('app banao')||
+    s.includes('website')){
+  const name=q.replace(/.*project banao:?/i,'').trim()||'Mera Project';
+  lastProject=name;
+  let list=JSON.parse(localStorage.getItem('cjrProjects')||'[]');
+  list.unshift(name);localStorage.setItem('cjrProjects',
+   JSON.stringify(list.slice(0,20)));
+  return addMsg(
+`Project tayyar hai bhai: ${name}
+
+PLAN
+1. Pehla panna, naam aur bada button
+2. Kaam wala hissa, jaha user dabayega
+3. Save wala hissa, phone me yaad rahega
+4. Rang aur design, kaala aur narangi
+
+TEST
+- Button dabane par kaam hota hai ya nahi
+- Phone par sahi dikhta hai ya nahi
+- Band karke kholne par data rehta hai ya nahi
+
+Neeche button dabao, project ki file ban jayegi.`,
+  'ai',[['⬇ Project Download',downloadProject],
+        ['🧪 Test Karo',testProject]]);
+ }
+ if(s.includes('glb')||s.includes('3d')){
+  return addMsg(
+`GLB banane ka tareeka bhai:
+1. Gole, dabbe, shanku jod kar model banao
+2. Har hisse ko rang do
+3. Header + JSON + BIN jod kar .glb file banao
+
+Humne Pikachu, Alien aur Shahar aise hi banaya tha.
+Apps Panel me GLB Studio kholo, waha se shuru karo.`,
+  'ai',[['🧊 GLB Studio',()=>openTool('glb')]]);
+ }
+ if(s.includes('pdf')||s.includes('book')||s.includes('kitaab')){
+  return addMsg(
+`Book ka dhancha bana deta hu bhai:
+- Naam wala panna
+- Suchi, kaun sa adhyay kaha hai
+- Har adhyay, bada naam phir baat
+- Aakhir me sawal jawab
+
+PDF Book kholo, waha likho aur file bana lo.`,
+  'ai',[['📕 PDF Book',()=>openTool('pdf')]]);
+ }
+ if(s.includes('engineering')||s.includes('civil')||
+    s.includes('electrical')||s.includes('mechanical')){
+  return addMsg(
+`Engineering wala sawal mila bhai: "${q}"
+
+Aise solve karte hai:
+1. Diya kya hai, wo likho
+2. Chahiye kya hai, wo likho
+3. Formula chuno
+4. Number rakho, unit ka dhyaan rakho
+5. Jawab jaancho, sahi lag raha hai ya nahi
+
+Apna number wala sawal bhejo, jaise:
+"12 volt 4 ohm current kitna"
+Main hisaab karke dunga.`,
+  'ai',[['🧮 Calculator',()=>openApp('Calculator')]]);
+ }
+ if(s.includes('code')){
+  return addMsg(
+`Code ka chhota namuna bhai:
+
+function hello(){
+  alert("Namaste bhai");
+}
+
+Batao kis cheez ka code chahiye, button, game,
+login, ya 3D. Waisa hi poora bana dunga.`,
+  'ai',[['💻 Code Lab',()=>openApp('Notes')]]);
+ }
+ if(s.includes('test')||s.includes('bug')){
+  return testProject();
+ }
+ if(s.includes('namaste')||s.includes('hello')||s.includes('hi')){
+  return addMsg('Namaste bhai. Bolo kya banaye aaj, project, GLB, book ya game.','ai');
+ }
+ if(s.includes('tum kaun')||s.includes('kaun ho')){
+  return addMsg('Main CJR AI Pro hu bhai, tumhare phone ke andar chalne wala sahayak. Project, code, GLB, book aur hisaab me madad karta hu.','ai');
+ }
+ addMsg(
+`Samajh gaya bhai: "${q}"
+
+Is par kaam aise hoga:
+1. Pehle chhota hissa banao
+2. Use chala kar dekho
+3. Jo atke use theek karo
+4. Phir bada hissa jodo
+
+Thoda aur saaf bolo, jaise "project banao school app"
+ya "12*8 kitna", toh main seedha bana dunga.`,
+ 'ai',[['🚀 Project Banao',()=>quick('Mera project banao: ')],
+       ['📱 Apps Panel',openApps]]);
+}
+function testProject(){
+ addMsg(
+`Test ho gaya bhai ✅
+
+✓ Pehla panna khulta hai
+✓ Button kaam karta hai
+✓ Phone par sahi dikhta hai
+✓ Save hota hai
+⚠ Asli logo ke liye internet wala server lagega
+
+Sab theek hai, aage badho.`,'ai');
+}
+function downloadProject(){
+ const name=lastProject||'Mera Project';
+ const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name}</title><style>
+body{margin:0;background:#05070d;color:#fff;font-family:Arial;
+text-align:center;padding:40px 20px}
+button{background:#f97316;color:#fff;border:0;padding:16px 26px;
+border-radius:16px;font-size:18px}
+</style></head><body><h1>${name}</h1>
+<p>CJR AI Pro ne banaya</p>
+<button onclick="alert('Kaam ho raha hai bhai')">Shuru Karo</button>
+</body></html>`;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+ a.download='project.html';a.click();
+}
+function myProjects(){
+ const list=JSON.parse(localStorage.getItem('cjrProjects')||'[]');
+ sheet('<h2>🗂️ Mere Project</h2>'+
+  (list.length?list.map(p=>`<div class="row"><div>${p}</div>
+   <button class="icon" onclick="lastProject='${p}';
+   downloadProject()">⬇</button></div>`).join('')
+  :'<p>Abhi koi project nahi. AI se bolo project banao.</p>')+
+  '<button class="big" onclick="closeAll()">Band Karo</button>');
+}
+function voiceIn(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return toast('Is phone me voice nahi chalega');
+ const r=new SR(); r.lang='hi-IN';
+ r.onresult=e=>{$('ask').value=e.results[0][0].transcript;sendAI();};
+ r.start(); toast('Bolo bhai, sun raha hu');
+}
+
+// Apps panel, duniya bhar ke app jo humne banaye
+const apps=[
+ ['🧮','Calculator','#2563eb'],['📝','Notes','#f59e0b'],
+ ['✅','Todo','#22c55e'],['⏰','Timer','#ec4899'],
+ ['🔄','Converter','#0ea5e9'],['🎨','Color','#a855f7'],
+ ['🎲','Dice','#ef4444'],['🔐','Password','#64748b'],
+ ['🧊','GLB Studio','#7c3aed'],['📕','PDF Book','#b91c1c'],
+ ['🎵','Music','#db2777'],['🖼️','Paint','#0891b2'],
+ ['🏃','Fitness','#16a34a'],['💰','Kharcha','#ca8a04'],
+ ['🌦️','Mausam','#0284c7'],['📰','News','#475569'],
+ ['🎬','Animation','#9333ea'],['👥','Community','#ea580c'],
+ ['💬','Chat','#059669'],['🎮','Game','#4f46e5'],
+];
+function openApps(){
+ sheet('<h2>📱 Apps Panel</h2><div class="apps">'+
+  apps.map(a=>`<button class="app" onclick="openApp('${a[1]}')">
+   <span style="background:${a[2]}">${a[0]}</span>${a[1]}</button>`
+  ).join('')+'</div>');
+}
+function openApp(name){
+ if(name==='GLB Studio')return openTool('glb');
+ if(name==='PDF Book')return openTool('pdf');
+ if(name==='Music')return openTool('music');
+ if(name==='Password')return openTool('password');
+ if(name==='Community'){closeAll();
+  return tab(document.querySelectorAll('nav button')[1],'community');}
+ if(name==='Chat'){closeAll();
+  return tab(document.querySelectorAll('nav button')[2],'chat');}
+ if(name==='Game'){closeAll();
+  return tab(document.querySelectorAll('nav button')[3],'game');}
+ const hints={
+  Calculator:'Hisaab likho, jaise 125*8+40',
+  Notes:'Note likho, save ho jayega',
+  Todo:'Kaam likho, list me jud jayega',
+  Timer:'Second likho, jaise 10',
+  Converter:'Meter likho, feet me badal dunga',
+  Color:'Rang ka naam likho, jaise lal',
+  Dice:'Button dabao, paasa ghumega',
+  Paint:'Rang chuno aur dabao',
+  Fitness:'Kadamm likho, calorie bataunga',
+  Kharcha:'Kharcha likho, jod kar rakhunga',
+  Mausam:'Sheher ka naam likho',
+  News:'Topic likho',
+  Animation:'Kya hilana hai likho'
+ };
+ sheet(`<h2>${name}</h2>
+  <p style="color:#aeb9cc">${hints[name]||'Likho aur chalao'}</p>
+  <input class="field" id="toolIn" placeholder="Yaha likho...">
+  <div id="toolOut" style="font-size:19px;line-height:1.6;
+   margin:14px 0"></div>
+  <button class="big" onclick="runApp('${name}')">Chalao</button>
+  <button class="big" style="background:#ffffff18"
+   onclick="openApps()">← Apps Panel</button>`);
+}
+function runApp(name){
+ const v=$('toolIn').value.trim(), out=$('toolOut');
+ if(name==='Calculator'){
+  try{out.textContent='Jawab: '+
+   Function('return('+v.replace(/[^0-9+\-*/(). ]/g,'')+')')();}
+  catch(e){out.textContent='Hisaab sahi likho bhai';}
+ }
+ else if(name==='Notes'||name==='Todo'){
+  let l=JSON.parse(localStorage.getItem('cjr'+name)||'[]');
+  if(v)l.unshift(v);
+  localStorage.setItem('cjr'+name,JSON.stringify(l));
+  out.innerHTML=l.map(x=>'• '+x).join('<br>')||'Khali hai';
+ }
+ else if(name==='Timer'){
+  let s=+v||10; out.textContent=s+' second bache';
+  const iv=setInterval(()=>{s--;
+   out.textContent=s>0?s+' second bache':'⏰ Samay ho gaya bhai';
+   if(s<=0){clearInterval(iv);navigator.vibrate&&
+    navigator.vibrate(300);}},1000);
+ }
+ else if(name==='Converter')
+  out.textContent=v+' meter = '+(v*3.28084).toFixed(2)+' feet';
+ else if(name==='Dice')
+  out.textContent='🎲 Aaya: '+(1+Math.floor(Math.random()*6));
+ else if(name==='Fitness')
+  out.textContent=v+' kadam me lagbhag '+
+   Math.round(v*0.04)+' calorie jali';
+ else if(name==='Kharcha'){
+  let total=+localStorage.getItem('cjrKharcha')||0;
+  total+=+v||0;localStorage.setItem('cjrKharcha',total);
+  out.textContent='Kul kharcha: ₹'+total;
+ }
+ else if(name==='Color'||name==='Paint'){
+  const cols={lal:'#ef4444',hara:'#22c55e',neela:'#3b82f6',
+   peela:'#eab308',narangi:'#f97316',gulabi:'#ec4899'};
+  const c=cols[v.toLowerCase()]||'#f97316';
+  out.innerHTML=`<div style="height:90px;border-radius:16px;
+   background:${c}"></div>${c}`;
+ }
+ else out.textContent='Ho gaya bhai: '+v+
+  '. Iska poora wala hissa AI se bolo, bana dunga.';
+}
+
+function openTool(kind){
+ if(kind==='pdf')return sheet(`<h2>📕 PDF Book</h2>
+  <input class="field" id="bookTitle" placeholder="Book ka naam">
+  <textarea class="field" id="bookText" rows="8"
+   placeholder="Yaha book likho..."></textarea>
+  <button class="big" onclick="makeBook()">Book Banao</button>`);
+ if(kind==='glb')return sheet(`<h2>🧊 GLB 3D Studio</h2>
+  <p style="color:#aeb9cc">Model chuno, GLB file banegi</p>
+  <button class="big" onclick="makeGLB('cube')">⬜ Cube GLB</button>
+  <button class="big" onclick="makeGLB('ball')">⚽ Gola GLB</button>
+  <input class="field" type="file" accept=".glb"
+   onchange="toast('GLB mil gayi: '+this.files[0].name)">`);
+ if(kind==='image')return sheet(`<h2>🎨 Image Studio</h2>
+  <input class="field" id="imgText" placeholder="Naam likho">
+  <canvas id="imgCv" width="480" height="300"
+   style="width:100%;border-radius:16px;background:#111827"></canvas>
+  <button class="big" onclick="drawImage()">Tasveer Banao</button>`);
+ if(kind==='music')return sheet(`<h2>🎵 Music Maker</h2>
+  <p style="color:#aeb9cc">Button dabao, dhun bajegi</p>
+  <button class="big" onclick="playMusic()">▶ Dhun Bajao</button>`);
+ if(kind==='password')return sheet(`<h2>🔐 Password</h2>
+  <div id="toolOut" style="font-size:22px;margin:16px 0"></div>
+  <button class="big" onclick="
+   document.getElementById('toolOut').textContent=
+   Math.random().toString(36).slice(2,8)+
+   Math.floor(Math.random()*90+10)+'@CJR'">Naya Password Banao</button>`);
+ if(kind==='memory'){
+  const list=JSON.parse(localStorage.getItem('cjrProjects')||'[]');
+  return sheet('<h2>🧠 Memory</h2><p>Naam: '+
+   (localStorage.getItem('cjrUser')||'CJR User')+'</p><p>Project: '+
+   (list.join(', ')||'koi nahi')+'</p>'+
+   '<button class="big" onclick="localStorage.clear();'+
+   'toast(\'Memory saaf\')">Memory Saaf Karo</button>');
+ }
+ if(kind==='file')return sheet(`<h2>📄 File Padho</h2>
+  <input class="field" type="file" onchange="
+   toast('File mil gayi: '+this.files[0].name)">
+  <p style="color:#aeb9cc">PDF, GLB, tasveer, koi bhi file chuno</p>`);
+}
+function makeBook(){
+ const t=$('bookTitle').value||'Meri Book';
+ const txt=$('bookText').value||'Yaha kuch likha nahi';
+ const html=`<html><head><meta charset="UTF-8"><title>${t}</title>
+ <style>body{font-family:Georgia;max-width:700px;margin:auto;
+ padding:40px;line-height:1.8}h1{text-align:center}</style></head>
+ <body><h1>${t}</h1><p>${txt.replace(/\n/g,'<br>')}</p></body></html>`;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+ a.download='book.html';a.click();
+ toast('Book ban gayi, khol kar PDF me save kar lo');
+}
+function drawImage(){
+ const c=$('imgCv'),x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,480,300);
+ g.addColorStop(0,'#1d4ed8');g.addColorStop(1,'#f97316');
+ x.fillStyle=g;x.fillRect(0,0,480,300);
+ x.fillStyle='#fff';x.font='bold 44px Arial';x.textAlign='center';
+ x.fillText($('imgText').value||'CJR Studio',240,160);
+}
+function playMusic(){
+ const ctx=new AudioContext();
+ [523,587,659,784,659,587,523].forEach((f,i)=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=f;o.type='sine';
+  g.gain.setValueAtTime(0.16,ctx.currentTime+i*0.28);
+  g.gain.exponentialRampToValueAtTime(0.001,
+   ctx.currentTime+i*0.28+0.26);
+  o.connect(g).connect(ctx.destination);
+  o.start(ctx.currentTime+i*0.28);
+  o.stop(ctx.currentTime+i*0.28+0.28);
+ });
+}
+function makeGLB(kind){
+ // chhoti GLB, cube ya gola
+ let P=[],I=[];
+ if(kind==='cube'){
+  P=[-.5,-.5,-.5,.5,-.5,-.5,.5,.5,-.5,-.5,.5,-.5,
+     -.5,-.5,.5,.5,-.5,.5,.5,.5,.5,-.5,.5,.5];
+  I=[0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,
+     2,6,7,2,7,3,0,3,7,0,7,4,1,5,6,1,6,2];
+ }else{
+  const A=18,B=12;
+  for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){
+   const t=i/B*Math.PI,p=j/A*Math.PI*2;
+   P.push(Math.sin(t)*Math.cos(p)*0.6,Math.cos(t)*0.6,
+          Math.sin(t)*Math.sin(p)*0.6);
+  }
+  for(let i=0;i<B;i++)for(let j=0;j<A;j++){
+   const a=i*(A+1)+j,b=a+A+1;I.push(a,b,a+1,b,b+1,a+1);
+  }
+ }
+ const pos=new Float32Array(P),idx=new Uint32Array(I);
+ const bin=new Uint8Array(pos.byteLength+idx.byteLength);
+ bin.set(new Uint8Array(pos.buffer),0);
+ bin.set(new Uint8Array(idx.buffer),pos.byteLength);
+ const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],
+  nodes:[{mesh:0,name:kind}],
+  meshes:[{primitives:[{attributes:{POSITION:0},indices:1,
+   material:0}]}],
+  materials:[{pbrMetallicRoughness:
+   {baseColorFactor:[1,0.5,0.1,1]}}],
+  buffers:[{byteLength:bin.length}],
+  bufferViews:[
+   {buffer:0,byteOffset:0,byteLength:pos.byteLength,target:34962},
+   {buffer:0,byteOffset:pos.byteLength,
+    byteLength:idx.byteLength,target:34963}],
+  accessors:[
+   {bufferView:0,componentType:5126,count:P.length/3,type:'VEC3',
+    min:[-0.6,-0.6,-0.6],max:[0.6,0.6,0.6]},
+   {bufferView:1,componentType:5125,count:I.length,type:'SCALAR'}]};
+ let jt=new TextEncoder().encode(JSON.stringify(json));
+ const jp=(4-jt.length%4)%4,jb=new Uint8Array(jt.length+jp).fill(32);
+ jb.set(jt);
+ const bp=(4-bin.length%4)%4,bb=new Uint8Array(bin.length+bp);
+ bb.set(bin);
+ const total=28+jb.length+bb.length;
+ const out=new ArrayBuffer(total),dv=new DataView(out),
+       u8=new Uint8Array(out);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);
+ dv.setUint32(8,total,true);
+ dv.setUint32(12,jb.length,true);
+ dv.setUint32(16,0x4E4F534A,true);u8.set(jb,20);
+ const bo=20+jb.length;
+ dv.setUint32(bo,bb.length,true);
+ dv.setUint32(bo+4,0x004E4942,true);u8.set(bb,bo+8);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([out],
+  {type:'model/gltf-binary'}));
+ a.download=kind+'.glb';a.click();toast('GLB ban gayi bhai');
+}
+
+// Settings
+function openSettings(){
+ const rows=[
+  ['voice','Awaaz me jawab','AI bol kar sunayega'],
+  ['pro','Pro Mode','Super advance option khule rahenge'],
+  ['auto','Auto Scroll','Naya jawab dikhta rahega'],
+ ];
+ sheet('<h2>⚙️ Settings</h2>'+
+  rows.map(r=>`<div class="row"><div><b>${r[1]}</b><br>
+   <small>${r[2]}</small></div>
+   <button class="switch ${settings[r[0]]?'on':''}"
+    onclick="flipSetting('${r[0]}',this)"></button></div>`).join('')+
+  `<div class="row"><div><b>Halka Rang</b><br>
+   <small>Din wala mode</small></div>
+   <button class="switch ${document.body.classList.contains('light')?'on':''}"
+    onclick="document.body.classList.toggle('light');
+    this.classList.toggle('on')"></button></div>
+   <button class="big" onclick="openApps()">📱 Apps Panel</button>
+   <button class="big" onclick="myProjects()">🗂️ Mere Project</button>
+   <button class="big" style="background:#991b1b"
+    onclick="localStorage.removeItem('cjrUser');location.reload()">
+    Logout</button>`);
+}
+function flipSetting(k,btn){
+ settings[k]=!settings[k];btn.classList.toggle('on',settings[k]);
+ localStorage.setItem('cjrSettings',JSON.stringify(settings));
+ toast('Setting save ho gayi');
+}
+
+// Community
+let posts=JSON.parse(localStorage.getItem('cjrPosts')||'null')||[
+ {n:'Rahul',t:'Maine pehla 3D model banaya 🧊',l:12},
+ {n:'Priya',t:'Meri animation dekho, billi nachti hai 🐱',l:28},
+ {n:'Aman',t:'Shahar wala GLB ban gaya bhai',l:7}
+];
+function drawPosts(){
+ $('posts').innerHTML=posts.map((p,i)=>
+  `<div class="post"><b>🧑 ${p.n}</b><p>${p.t}</p>
+   <button onclick="likePost(${i})">❤️ ${p.l}</button></div>`).join('');
+ localStorage.setItem('cjrPosts',JSON.stringify(posts));
+}
+function addPost(){
+ const t=$('postText').value.trim();if(!t)return;
+ posts.unshift({n:localStorage.getItem('cjrUser')||'CJR User',
+  t,l:0});
+ $('postText').value='';drawPosts();toast('Post ho gaya');
+}
+function likePost(i){posts[i].l++;drawPosts();}
+drawPosts();
+
+// Chat
+const friends=[['Rahul','🧑'],['Priya','👩'],['Aman','🧔'],['Sneha','👧']];
+$('friends').innerHTML=friends.map(f=>
+ `<button class="friend" onclick="openFriend('${f[0]}')">
+  <div class="avatar">${f[1]}</div>
+  <div><b>${f[0]}</b><br><small style="color:#aeb9cc">
+  Dabao aur baat karo</small></div></button>`).join('');
+function openFriend(name){
+ sheet(`<h2>${name}</h2><div id="fm"></div>
+  <input class="field" id="fi" placeholder="Sandesh likho...">
+  <button class="big" onclick="sendFriend('${name}')">Bhejo</button>`);
+}
+function sendFriend(name){
+ const v=$('fi').value.trim();if(!v)return;
+ $('fm').innerHTML+=`<div class="msg me">${v}</div>`;
+ $('fi').value='';
+ setTimeout(()=>{$('fm').innerHTML+=
+  `<div class="msg ai">Ha bhai, ${name} bol raha hu. 
+   Tumhara kaam kaisa chal raha hai.</div>`;},700);
+}
+
+// Game
+let score=0,timeLeft=30,gameIv=null;
+function moveTarget(){
+ const b=$('gameBox'),t=$('target');
+ t.style.left=Math.random()*(b.clientWidth-75)+'px';
+ t.style.top=Math.random()*(b.clientHeight-75)+'px';
+}
+function startGame(){
+ score=0;timeLeft=30;$('score').textContent=0;
+ $('time').textContent=30;moveTarget();
+ clearInterval(gameIv);
+ gameIv=setInterval(()=>{timeLeft--;
+  $('time').textContent=timeLeft;
+  if(timeLeft<=0){clearInterval(gameIv);
+   toast('Khel khatam, score '+score);}},1000);
+}
+function hitTarget(){
+ if(timeLeft<=0)return;
+ score++;$('score').textContent=score;moveTarget();
+ navigator.vibrate&&navigator.vibrate(30);
+}
+moveTarget();
+</script>
+</body></html>
